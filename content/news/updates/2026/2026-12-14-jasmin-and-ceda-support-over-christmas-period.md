@@ -20,7 +20,7 @@ However, due to the changing cybersecurity landscape, the risk of disruption is 
 
 ## Further events to note
 
-(see also [status board](http://www.ceda.ac.uk/status))
+(see also [status board](https://www.ceda.ac.uk/status))
 
 - Server reboots Wed 16 December 17:00 overnight (may spill into Thurs 17 Dec)
 - Next JASMIN scheduled maintenance day Tuesday 12 January 2027
