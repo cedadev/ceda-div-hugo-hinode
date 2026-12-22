@@ -12,6 +12,11 @@
                 <!-- TABLE CONSTRUCTION-->
                     <div id="incident-tables">
                     <div class="alert alert-info small" role="alert">The tables below will automatically refresh in <span id="countdown"></span> seconds.</div>
+
+                    <h2>Announcements</h2>
+                    <p id="no-current-announcements" class="small d-none">No current announcements</p>
+                    <div id="announcement-alerts"></div>
+
                     <h2>Current incidents</h2>
 
                     <table class="table table-sm table-striped table-responsive">
@@ -86,6 +91,41 @@
                         // FETCHING DATA FROM JSON FILE
                         $.getJSON("{{ $jsonSource }}?random="+randomString, 
                             function (dataObject) { 
+                                const now = DateTime.now();
+                                const announcementContainer = $("#announcement-alerts").empty();
+                                const activeAnnouncements = (dataObject.announcements || []).map(function (announcement) {
+                                    return {
+                                        announcement: announcement,
+                                        publishDate: DateTime.fromISO(announcement.publish_date),
+                                        unpublishDate: DateTime.fromISO(announcement.unpublish_date)
+                                    };
+                                }).filter(function (item) {
+                                    return item.publishDate.isValid && item.unpublishDate.isValid &&
+                                        item.publishDate <= now && item.unpublishDate >= now;
+                                }).sort(function (a, b) {
+                                    return a.publishDate.toMillis() - b.publishDate.toMillis();
+                                });
+                                $("#no-current-announcements").toggleClass("d-none", activeAnnouncements.length > 0);
+
+                                $.each(activeAnnouncements, function (key, item) {
+                                    const announcement = item.announcement;
+                                    const announcementAlert = $("<div>", {
+                                        class: "alert alert-warning small",
+                                        role: "alert"
+                                    }).text(announcement.details || "");
+
+                                    if (announcement.url && /^https?:\/\//i.test(announcement.url)) {
+                                        announcementAlert.append(" ", $("<a>", {
+                                            class: "alert-link",
+                                            href: announcement.url,
+                                            target: "_blank",
+                                            rel: "noopener noreferrer"
+                                        }).text("Learn more"));
+                                    }
+
+                                    announcementContainer.append(announcementAlert);
+                                });
+
                                 var incidents = [];
                                 $.each( dataObject.incidents, function (key, value) {
                                     var incident = {
@@ -108,9 +148,6 @@
                                 });
 
                                 var incidentsSorted = incidents.sort(ReverseSortByDate);
-
-                                // Set current time
-                                const now = DateTime.now()
 
                                 var currentRows = [];
                                 var futureRows = [];
