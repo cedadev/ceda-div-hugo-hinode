@@ -87,7 +87,7 @@
                         $.getJSON("{{ $jsonSource }}?random="+randomString, 
                             function (dataObject) { 
                                 var incidents = [];
-                                $.each( dataObject, function (key, value) {
+                                $.each( dataObject.incidents, function (key, value) {
                                     var incident = {
                                         "date": DateTime.fromISO(value.date),
                                         "status": value.status,
